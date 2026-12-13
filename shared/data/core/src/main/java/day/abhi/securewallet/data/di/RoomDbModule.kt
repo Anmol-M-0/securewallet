@@ -1,6 +1,7 @@
 package day.abhi.securewallet.data.di
 
 import android.content.Context
+import com.ivy.data.ledger.LedgerDao
 import day.abhi.securewallet.data.db.SecureRoomDatabase
 import day.abhi.securewallet.data.db.dao.read.AccountDao
 import day.abhi.securewallet.data.db.dao.read.BudgetDao
@@ -161,5 +162,10 @@ object RoomDbModule {
     @Provides
     fun provideWriteTagAssociationDao(db: SecureRoomDatabase): WriteTagAssociationDao {
         return db.writeTagAssociationDao
+    }
+
+    @Provides
+    fun provideLedgerDao(db: SecureRoomDatabase): LedgerDao {
+        return db.ledgerDao
     }
 }

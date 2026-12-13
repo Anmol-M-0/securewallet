@@ -43,7 +43,13 @@ import day.abhi.securewallet.data.db.migration.Migration124to125_LoanEditDateTim
 import day.abhi.securewallet.data.db.migration.Migration126to127_LoanRecordType
 import day.abhi.securewallet.data.db.migration.Migration127to128_PaidForDateRecord
 import day.abhi.securewallet.data.db.migration.Migration128to129_DeleteIsDeleted
+import com.ivy.data.ledger.LedgerAccountEntity
+import com.ivy.data.ledger.LedgerCounterpartyEntity
+import com.ivy.data.ledger.LedgerDao
+import com.ivy.data.ledger.LedgerJournalEntryEntity
+import com.ivy.data.ledger.LedgerJournalLineEntity
 import day.abhi.securewallet.data.db.migration.Migration129to130_LoanIncludeNote
+import day.abhi.securewallet.data.db.migration.Migration130to131_DoubleEntryLedger
 import day.abhi.securewallet.domain.db.RoomTypeConverters
 import day.abhi.securewallet.domain.db.migration.Migration105to106_TrnRecurringRules
 import day.abhi.securewallet.domain.db.migration.Migration106to107_Wishlist
@@ -69,7 +75,9 @@ import day.abhi.securewallet.domain.db.migration.Migration125to126_Tags
         AccountEntity::class, TransactionEntity::class, CategoryEntity::class,
         SettingsEntity::class, PlannedPaymentRuleEntity::class,
         UserEntity::class, ExchangeRateEntity::class, BudgetEntity::class,
-        LoanEntity::class, LoanRecordEntity::class, TagEntity::class, TagAssociationEntity::class
+        LoanEntity::class, LoanRecordEntity::class, TagEntity::class, TagAssociationEntity::class,
+        LedgerAccountEntity::class, LedgerCounterpartyEntity::class,
+        LedgerJournalEntryEntity::class, LedgerJournalLineEntity::class
     ],
     autoMigrations = [
         AutoMigration(
@@ -78,7 +86,7 @@ import day.abhi.securewallet.domain.db.migration.Migration125to126_Tags
             spec = SecureRoomDatabase.DeleteSEMigration::class
         )
     ],
-    version = 130,
+    version = 131,
     exportSchema = true
 )
 @TypeConverters(RoomTypeConverters::class)
@@ -95,6 +103,7 @@ abstract class SecureRoomDatabase : RoomDatabase() {
     abstract val loanRecordDao: LoanRecordDao
     abstract val tagDao: TagDao
     abstract val tagAssociationDao: TagAssociationDao
+    abstract val ledgerDao: LedgerDao
 
     abstract val writeAccountDao: WriteAccountDao
     abstract val writeTransactionDao: WriteTransactionDao
@@ -135,7 +144,8 @@ abstract class SecureRoomDatabase : RoomDatabase() {
             Migration126to127_LoanRecordType(),
             Migration127to128_PaidForDateRecord(),
             Migration128to129_DeleteIsDeleted(),
-            Migration129to130_LoanIncludeNote()
+            Migration129to130_LoanIncludeNote(),
+            Migration130to131_DoubleEntryLedger()
         )
 
         @Suppress("SpreadOperator")
