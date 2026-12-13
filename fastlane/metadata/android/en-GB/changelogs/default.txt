@@ -1,0 +1,1 @@
+SecureWallet periodic release, refer to (https://securewallet.abhi.day/releases) for changelog. If you find any issues, please report them in our GitHub repository.
