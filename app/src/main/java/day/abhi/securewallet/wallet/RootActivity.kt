@@ -44,7 +44,6 @@ import day.abhi.securewallet.legacy.Constants
 import day.abhi.securewallet.legacy.SecureWalletCtx
 import day.abhi.securewallet.legacy.appDesign
 import day.abhi.securewallet.legacy.utils.activityForResultLauncher
-import day.abhi.securewallet.legacy.utils.sendToCrashlytics
 import day.abhi.securewallet.legacy.utils.simpleActivityForResultLauncher
 import day.abhi.securewallet.navigation.Navigation
 import day.abhi.securewallet.navigation.NavigationRoot
@@ -380,7 +379,6 @@ class RootActivity : AppCompatActivity(), RootScreen {
             startActivity(browserIntent)
         } catch (e: Exception) {
             e.printStackTrace()
-            e.sendToCrashlytics("Cannot open URL in browser, intent not supported.")
             Toast.makeText(
                 this,
                 "No browser app found. Visit manually: $url",
