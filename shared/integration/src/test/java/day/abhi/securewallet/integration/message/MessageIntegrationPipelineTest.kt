@@ -31,6 +31,7 @@ class MessageIntegrationPipelineTest {
 
     private val accountRepository = mockk<AccountRepository>()
     private val transactionRepository = mockk<TransactionRepository>()
+    private val doubleEntryLedgerBridge = mockk<DoubleEntryLedgerBridge>()
     private val timeProvider = mockk<TimeProvider>()
 
     private lateinit var store: InMemoryMessageIntegrationStore
@@ -75,6 +76,7 @@ class MessageIntegrationPipelineTest {
 
         coEvery { accountRepository.findAll() } returns listOf(otherInrAccount, iciciAccount, usdAccount)
         coEvery { transactionRepository.save(any()) } returns Unit
+        coEvery { doubleEntryLedgerBridge.post(any(), any(), any(), any()) } returns "journal-entry-1"
 
         val deduplicator = DefaultTransactionDeduplicator(store)
         val normalizer = DefaultTransactionNormalizer()
@@ -82,7 +84,8 @@ class MessageIntegrationPipelineTest {
             accountRepository = accountRepository,
             transactionRepository = transactionRepository,
             transactionDeduplicator = deduplicator,
-            transactionNormalizer = normalizer
+            transactionNormalizer = normalizer,
+            doubleEntryLedgerBridge = doubleEntryLedgerBridge
         )
 
         val parsers: Set<BankMessageParser> = buildSet {
@@ -126,6 +129,14 @@ class MessageIntegrationPipelineTest {
         expense.description?.value.orEmpty() shouldContain "BANK_SMS"
         expense.description?.value.orEmpty() shouldContain "123657492324"
         expense.description?.value.orEmpty() shouldContain "ICICI_SMS_V1"
+        coVerify(exactly = 1) {
+            doubleEntryLedgerBridge.post(
+                validated = match { v -> v.amountMinor == 90_587L && v.counterparty == "VenFoo Inc." },
+                account = iciciAccount,
+                transaction = expense,
+                dedupeKey = any()
+            )
+        }
     }
 
     @Test

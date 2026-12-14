@@ -15,7 +15,8 @@ class RepositoryTransactionIngestionGateway @Inject constructor(
     private val accountRepository: AccountRepository,
     private val transactionRepository: TransactionRepository,
     private val transactionDeduplicator: TransactionDeduplicator,
-    private val transactionNormalizer: TransactionNormalizer
+    private val transactionNormalizer: TransactionNormalizer,
+    private val doubleEntryLedgerBridge: DoubleEntryLedgerBridge
 ) : TransactionIngestionGateway {
 
     @Suppress("ReturnCount")
@@ -44,6 +45,12 @@ class RepositoryTransactionIngestionGateway @Inject constructor(
         )
 
         transactionRepository.save(transaction)
+        doubleEntryLedgerBridge.post(
+            validated = candidate.validated,
+            account = targetAccount,
+            transaction = transaction,
+            dedupeKey = candidate.dedupeKey
+        )
         transactionDeduplicator.markIngested(candidate.dedupeKey, transaction.id)
 
         return IngestionOutcome.Ingested(
